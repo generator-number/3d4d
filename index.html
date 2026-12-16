@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:#000; --white:#fff; --border:#bdbdbd;
+  --text:#111; --muted:#555; --page:#fff; --row:#eee;
+}
+* { box-sizing:border-box; font-family:"Raleway",sans-serif; }
+body {
+  margin:0; padding:12px; background:var(--page); color:var(--text);
+  font-family:"Raleway",sans-serif;
+}
+.app { width:100%; max-width:760px; margin:0 auto; }
+header {
+  padding:16px 8px; border-radius:8px; background:var(--black);
+  color:var(--white); text-align:center; font-size:18px; font-weight:700;
+}
+section { margin-top:16px; }
+.heading {
+  padding:8px 9px; margin-bottom:8px; border:1px solid var(--black);
+  border-radius:7px; background:var(--row); text-align:center;
+  font-size:15px; font-weight:700; color:var(--black);
+}
+.numbers { display:flex; gap:5px; width:100%; }
+.numbers button {
+  flex:1; min-width:0; padding:7px 2px; border:1px solid var(--border);
+  border-radius:5px; background:var(--white); color:var(--black);
+  font-size:13px; font-weight:700; cursor:pointer;
+}
+.numbers button.active {
+  background:var(--black); border-color:var(--black); color:var(--white);
+}
+.action-box {
+  display:flex; justify-content:center; gap:12px; margin-top:16px;
+  padding:11px; border:1px solid var(--border); border-radius:8px;
+  background:var(--row);
+}
+.action-box button {
+  min-width:86px; padding:7px 12px; border:1px solid var(--black);
+  border-radius:5px; background:var(--black); color:var(--white);
+  font-size:13px; font-weight:700; cursor:pointer;
+}
+button, input, textarea, select { font-family:"Raleway",sans-serif; }
+button:focus-visible { outline:3px solid var(--black); outline-offset:2px; }
+.result-box {
+  margin-top:8px; padding:9px; border:1px solid var(--border);
+  border-radius:8px; background:var(--white); color:var(--black);
+}
+.result-heading { margin-bottom:8px; font-size:13px; font-weight:700; }
+.result-text {
+  font-family:"Raleway",sans-serif; font-size:13px;
+  line-height:1.7; white-space:normal; overflow-wrap:normal;
+  word-break:normal; font-variant-numeric:tabular-nums;
+}
+.result-number { display:inline-block; white-space:nowrap; }
+.result-total {
+  display:block; margin-top:8px; color:var(--black); font-size:13px; font-weight:400;
+}
+.status { min-height:16px; margin-top:8px; color:var(--muted); font-size:11px; }
+footer {
+  margin-top:20px; padding:15px 4px 24px; border-top:1px solid var(--border);
+  color:var(--black); text-align:center; font-size:13px;
+  line-height:1.8; font-variant-numeric:tabular-nums;
+}
+.footer-location, .footer-date, .footer-copyright { display:block; text-align:center; }
+.footer-location, .footer-copyright { font-weight:600; }
+@media(max-width:360px) {
+  body { padding:8px; }
+  .numbers { gap:3px; }
+  .numbers button { padding:6px 1px; font-size:12px; }
+  .action-box { gap:8px; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>Number Generator</header>
+
+  <section aria-labelledby="title-3">
+    <div class="heading" id="title-3"># 3 Digit</div>
+    <div class="numbers" id="digits3" aria-label="Pilih angka untuk 3 Digit"></div>
+  </section>
+
+  <section aria-labelledby="title-4">
+    <div class="heading" id="title-4"># 4 Digit</div>
+    <div class="numbers" id="digits4" aria-label="Pilih angka untuk 4 Digit"></div>
+  </section>
+
+  <div class="action-box">
+    <button class="view" id="viewButton" type="button">View</button>
+    <button class="copy" id="copyButton" type="button">Copy</button>
+    <button class="reset" id="resetButton" type="button">Reset</button>
+  </div>
+
+  <div class="result-box">
+    <div class="result-heading" id="resultHeading">Results</div>
+    <div class="result-text" id="resultText"></div>
+    <div class="result-total" id="resultTotal"></div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <footer>
+    <span class="footer-location">Jakarta</span>
+    <span class="footer-date" id="liveFooter">Wednesday, 16 December 2026 • 10:17:12</span>
+    <span class="footer-copyright">© AngMa . All Right Reserve</span>
+  </footer>
+</main>
+
+<script>
+(() => {
+  let selected = null;
+  let currentResult = '';
+
+  const resultHeading = document.getElementById('resultHeading');
+  const resultText = document.getElementById('resultText');
+  const status = document.getElementById('status');
+  const resultTotal = document.getElementById('resultTotal');
+  const liveFooter = document.getElementById('liveFooter');
+
+  function updateFooterClock() {
+    const now = new Date();
+    const dateParts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }).formatToParts(now);
+    const datePart = type => dateParts.find(part => part.type === type).value;
+    const timePart = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    }).format(now);
+
+    liveFooter.textContent = `${datePart('weekday')}, ${datePart('day')} ${datePart('month')} ${datePart('year')} • ${timePart}`;
+  }
+
+  updateFooterClock();
+  setInterval(updateFooterClock, 1000);
+
+  function createNumberButtons(digitCount, containerId) {
+    const container = document.getElementById(containerId);
+    for (let digit = 0; digit <= 9; digit++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = String(digit);
+      button.setAttribute('aria-label', '# ' + digit);
+      button.setAttribute('aria-pressed', 'false');
+
+      button.addEventListener('click', () => {
+        selected = { digitCount, digit };
+        document.querySelectorAll('.numbers button').forEach(item => {
+          item.classList.remove('active');
+          item.setAttribute('aria-pressed', 'false');
+        });
+        button.classList.add('active');
+        button.setAttribute('aria-pressed', 'true');
+        currentResult = '';
+        status.textContent = 'Dipilih: # ' + digit + ' — ' + digitCount + ' Digit';
+      });
+
+      container.appendChild(button);
+    }
+  }
+
+  function generateResult() {
+    if (!selected) {
+      status.textContent = 'Silakan pilih angka terlebih dahulu.';
+      return false;
+    }
+
+    const { digitCount, digit } = selected;
+    const matches = [];
+    const limit = 10 ** digitCount;
+
+    for (let value = 0; value < limit; value++) {
+      const formatted = String(value).padStart(digitCount, '0');
+      if (formatted.includes(String(digit))) matches.push(formatted);
+    }
+
+    // Baris membungkus otomatis sesuai lebar kotak hasil.
+    // Angka dan tanda * dijaga sebagai satu kesatuan saat pindah baris.
+    currentResult = matches.map((number, index) =>
+      number + (index === matches.length - 1 ? '#100' : '*')
+    ).join('');
+
+    resultText.replaceChildren();
+    matches.forEach((number, index) => {
+      const item = document.createElement('span');
+      item.className = 'result-number';
+      item.textContent = number + (index === matches.length - 1 ? '#100' : '*');
+      resultText.appendChild(item);
+    });
+
+    resultHeading.textContent = 'Results ' + digitCount + ' Digit — # ' + digit;
+    resultTotal.textContent = 'Total = ' + matches.length;
+    status.textContent = '';
+    return true;
+  }
+
+  async function copyResult() {
+    if (!currentResult && !generateResult()) return;
+
+    try {
+      if (!navigator.clipboard || !window.isSecureContext) {
+        throw new Error('Clipboard API tidak tersedia');
+      }
+      await navigator.clipboard.writeText(currentResult);
+      status.textContent = '';
+    } catch (error) {
+      const temporary = document.createElement('textarea');
+      temporary.value = currentResult;
+      temporary.setAttribute('readonly', '');
+      temporary.style.position = 'fixed';
+      temporary.style.left = '-9999px';
+      temporary.style.top = '0';
+      document.body.appendChild(temporary);
+      temporary.focus();
+      temporary.select();
+      temporary.setSelectionRange(0, temporary.value.length);
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (fallbackError) {
+        copied = false;
+      }
+      temporary.remove();
+
+      status.textContent = copied
+        ? ''
+        : 'Browser tidak mengizinkan salin otomatis. Tekan lama hasil angka untuk menyalinnya.';
+    }
+  }
+
+  createNumberButtons(3, 'digits3');
+  createNumberButtons(4, 'digits4');
+  function resetAll() {
+    selected = null;
+    currentResult = '';
+    document.querySelectorAll('.numbers button').forEach(button => {
+      button.classList.remove('active');
+      button.setAttribute('aria-pressed', 'false');
+    });
+    resultHeading.textContent = 'Results';
+    resultText.replaceChildren();
+    resultTotal.textContent = '';
+    status.textContent = '';
+  }
+
+  document.getElementById('viewButton').addEventListener('click', generateResult);
+  document.getElementById('copyButton').addEventListener('click', copyResult);
+  document.getElementById('resetButton').addEventListener('click', resetAll);
+})();
+</script>
+</body>
+</html>
